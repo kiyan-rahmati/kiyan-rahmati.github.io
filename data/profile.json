@@ -1,39 +1,31 @@
 {
   "name": "Kiyan Rahmati",
   "username": "kiyan-rahmati",
-
   "title": {
-    "en": "Web Developer",
-    "fa": "توسعه‌دهنده وب"
+    "en": "Software Developer",
+    "fa": "برنامه‌نویس و توسعه‌دهنده نرم‌افزار"
   },
-
   "subtitle": {
-    "en": "Frontend & Backend Developer",
-    "fa": "توسعه‌دهنده فرانت‌اند و بک‌اند"
+    "en": "Computer Engineering Student · Web Developer",
+    "fa": "دانشجوی مهندسی کامپیوتر · توسعه‌دهنده وب"
   },
-
   "description": {
-    "en": "I build modern, responsive and user-friendly web applications with a focus on clean code, practical solutions and continuous learning.",
-    "fa": "من روی ساخت وب‌سایت‌ها و اپلیکیشن‌های وب مدرن، ریسپانسیو و کاربرپسند تمرکز دارم و به کدنویسی تمیز، راهکارهای کاربردی و یادگیری مداوم اهمیت می‌دهم."
+    "en": "I am a Computer Engineering student and software developer focused on building practical web applications, strengthening backend engineering skills, and exploring artificial intelligence.",
+    "fa": "من دانشجوی مهندسی کامپیوتر و برنامه‌نویس هستم و روی ساخت برنامه‌های کاربردی وب، تقویت مهارت‌های مهندسی بک‌اند و یادگیری هوش مصنوعی تمرکز دارم."
   },
-
   "location": {
     "en": "Iran",
     "fa": "ایران"
   },
-
   "education": {
     "en": "Computer Engineering Student",
     "fa": "دانشجوی مهندسی کامپیوتر"
   },
-
   "startedWorking": 2022,
-
   "specialization": [
     "Frontend Development",
     "Backend Development"
   ],
-
   "skills": [
     "HTML5",
     "CSS3",
@@ -48,12 +40,10 @@
     "MySQL",
     "Python"
   ],
-
   "social": {
     "github": "https://github.com/kiyan-rahmati",
     "githubPages": "https://kiyan-rahmati.github.io"
   },
-
   "availability": {
     "en": "Available for freelance projects and web development opportunities.",
     "fa": "برای پروژه‌های فریلنسری و فرصت‌های همکاری در زمینه توسعه وب آماده همکاری هستم."
