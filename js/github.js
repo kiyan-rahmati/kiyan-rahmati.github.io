@@ -1,637 +1,204 @@
-(() => {
+/* =========================================================
+   Kiyan Rahmati Portfolio — Live GitHub enrichment
+   Fetches public repo stats (stars, last update, live homepage) and
+   gracefully falls back to the curated data bundled with the site.
+========================================================= */
+(function () {
     "use strict";
 
-    const GITHUB_USERNAME = "kiyan-rahmati";
-    const GITHUB_API =
-        `https://api.github.com/users/${GITHUB_USERNAME}/repos`;
-
-    const PROFILE_REPO = "kiyan-rahmati.github.io";
-
-    let repositories = [];
-    let isLoading = false;
-    let hasLoaded = false;
-
-
-    /* =========================
-       HELPERS
-    ========================== */
-
-    function escapeHTML(value = "") {
-        return String(value)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
-
-
-    function getLanguage() {
-        return (
-            document.documentElement.dataset.language ||
-            localStorage.getItem("kiyan-language") ||
-            "en"
-        );
-    }
-
-
-    function t(en, fa) {
-        return getLanguage() === "fa" ? fa : en;
-    }
-
-
-    function formatDate(date) {
-        if (!date) return "";
-
-        const locale =
-            getLanguage() === "fa" ? "fa-IR" : "en-US";
-
-        return new Intl.DateTimeFormat(locale, {
-            year: "numeric",
-            month: "short",
-            day: "numeric"
-        }).format(new Date(date));
-    }
-
-
-    /* =========================
-       FETCH GITHUB
-    ========================== */
-
-    async function fetchRepositories() {
-
-        if (isLoading) return repositories;
-
-        isLoading = true;
-
-        try {
-
-            const response = await fetch(
-                `${GITHUB_API}?per_page=100&sort=updated`,
-                {
-                    headers: {
-                        Accept: "application/vnd.github+json"
-                    }
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error(
-                    `GitHub API error: ${response.status}`
-                );
-            }
-
-            const data = await response.json();
-
-
-            repositories = data
-
-                // Don't show forks
-                .filter(repo => !repo.fork)
-
-                // Don't show the portfolio repository
-                .filter(repo => repo.name !== PROFILE_REPO)
-
-                .map(repo => ({
-                    id: repo.id,
-                    name: repo.name,
-
-                    displayName:
-                        repo.name
-                            .replace(/[-_]/g, " ")
-                            .replace(/\b\w/g, char =>
-                                char.toUpperCase()
-                            ),
-
-                    description:
-                        repo.description || "",
-
-                    htmlUrl:
-                        repo.html_url,
-
-                    homepage:
-                        repo.homepage || "",
-
-                    language:
-                        repo.language || "Web",
-
-                    topics:
-                        Array.isArray(repo.topics)
-                            ? repo.topics
-                            : [],
-
-                    stars:
-                        repo.stargazers_count || 0,
-
-                    forks:
-                        repo.forks_count || 0,
-
-                    updatedAt:
-                        repo.updated_at,
-
-                    createdAt:
-                        repo.created_at,
-
-                    archived:
-                        repo.archived || false
-                }));
-
-
-            hasLoaded = true;
-
-            updateRepoCount();
-
-            document.dispatchEvent(
-                new CustomEvent("githubLoaded", {
-                    detail: repositories
-                })
-            );
-
-            return repositories;
-
-        } catch (error) {
-
-            console.error(
-                "GitHub repositories could not be loaded:",
-                error
-            );
-
-            document.dispatchEvent(
-                new CustomEvent("githubError", {
-                    detail: error
-                })
-            );
-
-            return [];
-
-        } finally {
-
-            isLoading = false;
-        }
-    }
-
-
-
-    /* =========================
-       REPOSITORY COUNT
-    ========================== */
-
-    function updateRepoCount() {
-
-        const counter =
-            document.getElementById("repoCount");
-
-        if (!counter) return;
-
-        counter.textContent =
-            `${repositories.length}+`;
-    }
-
-
-
-    /* =========================
-       SEARCH
-    ========================== */
-
-    function searchRepositories(query = "") {
-
-        const normalized =
-            query
-                .trim()
-                .toLowerCase();
-
-        if (!normalized) {
-            return [...repositories];
-        }
-
-        return repositories.filter(repo => {
-
-            const searchableText = [
-
-                repo.name,
-
-                repo.displayName,
-
-                repo.description,
-
-                repo.language,
-
-                ...repo.topics
-
-            ]
-                .join(" ")
-                .toLowerCase();
-
-            return searchableText.includes(
-                normalized
-            );
-        });
-    }
-
-
-
-    /* =========================
-       SORT
-    ========================== */
-
-    function sortRepositories(
-        repos = repositories,
-        sortType = "updated"
-    ) {
-
-        const result = [...repos];
-
-
-        switch (sortType) {
-
-            case "stars":
-
-                return result.sort(
-                    (a, b) =>
-                        b.stars - a.stars
-                );
-
-
-            case "name":
-
-                return result.sort(
-                    (a, b) =>
-                        a.displayName.localeCompare(
-                            b.displayName
-                        )
-                );
-
-
-            case "created":
-
-                return result.sort(
-                    (a, b) =>
-                        new Date(b.createdAt) -
-                        new Date(a.createdAt)
-                );
-
-
-            case "updated":
-
-            default:
-
-                return result.sort(
-                    (a, b) =>
-                        new Date(b.updatedAt) -
-                        new Date(a.updatedAt)
-                );
-        }
-    }
-
-
-
-    /* =========================
-       PROJECT CARD
-    ========================== */
-
-    function createProjectCard(repo) {
-
-        const tags = [];
-
-        if (repo.language) {
-            tags.push(repo.language);
-        }
-
-        repo.topics
-            .slice(0, 3)
-            .forEach(topic => {
-                if (
-                    topic.toLowerCase() !==
-                    repo.language.toLowerCase()
-                ) {
-                    tags.push(topic);
-                }
-            });
-
-
-        const tagsHTML =
-            tags.length
-                ? `
-                    <div class="project-tags">
-                        ${tags
-                            .map(tag => `
-                                <span class="project-tag">
-                                    ${escapeHTML(tag)}
-                                </span>
-                            `)
-                            .join("")}
-                    </div>
-                  `
-                : "";
-
-
-        const demoButton =
-            repo.homepage
-                ? `
-                    <a
-                        href="${escapeHTML(repo.homepage)}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="project-link"
-                    >
-                        <span>
-                            ${escapeHTML(
-                                t("Live Demo", "دمو")
-                            )}
-                        </span>
-                        <span>↗</span>
-                    </a>
-                  `
-                : "";
-
-
-        return `
-            <article class="project-card hover-lift">
-
-                <div class="project-card-top">
-
-                    <div class="project-icon">
-                        &lt;/&gt;
-                    </div>
-
-                    <div class="project-meta">
-
-                        <span class="project-language">
-                            ${escapeHTML(repo.language)}
-                        </span>
-
-                        ${
-                            repo.archived
-                                ? `
-                                    <span class="project-archived">
-                                        ${escapeHTML(
-                                            t(
-                                                "Archived",
-                                                "آرشیو شده"
-                                            )
-                                        )}
-                                    </span>
-                                  `
-                                : ""
-                        }
-
-                    </div>
-
-                </div>
-
-
-                <h3 class="project-title">
-                    ${escapeHTML(repo.displayName)}
-                </h3>
-
-
-                <p class="project-description">
-
-                    ${
-                        escapeHTML(
-                            repo.description ||
-                            t(
-                                "No description available for this repository.",
-                                "توضیحی برای این پروژه ثبت نشده است."
-                            )
-                        )
-                    }
-
-                </p>
-
-
-                ${tagsHTML}
-
-
-                <div class="project-footer">
-
-                    <div class="project-stats">
-
-                        <span title="Stars">
-                            ★ ${repo.stars}
-                        </span>
-
-                        <span title="Forks">
-                            ⑂ ${repo.forks}
-                        </span>
-
-                    </div>
-
-
-                    <div class="project-links">
-
-                        <a
-                            href="${escapeHTML(repo.htmlUrl)}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="project-link"
-                        >
-                            <span>GitHub</span>
-                            <span>↗</span>
-                        </a>
-
-                        ${demoButton}
-
-                    </div>
-
-                </div>
-
-            </article>
-        `;
-    }
-
-
-
-    /* =========================
-       RENDER
-    ========================== */
-
-    function renderProjects(
-        target,
-        repos = repositories
-    ) {
-
-        if (!target) return;
-
-        if (!repos.length) {
-
-            target.innerHTML = `
-                <div class="empty-state">
-
-                    <div class="empty-state-icon">
-                        &lt;/&gt;
-                    </div>
-
-                    <h3>
-                        ${escapeHTML(
-                            t(
-                                "No projects found",
-                                "پروژه‌ای پیدا نشد"
-                            )
-                        )}
-                    </h3>
-
-                    <p>
-                        ${escapeHTML(
-                            t(
-                                "Try another search term.",
-                                "عبارت دیگری را جستجو کنید."
-                            )
-                        )}
-                    </p>
-
-                </div>
-            `;
-
-            return;
-        }
-
-
-        target.innerHTML =
-            repos
-                .map(createProjectCard)
-                .join("");
-    }
-
-
-
-    /* =========================
-       HOME
-    ========================== */
-
-    function renderFeaturedProjects(
-        targetId = "featuredProjects"
-    ) {
-
-        const target =
-            document.getElementById(targetId);
-
-        if (!target) return;
-
-
-        const featured =
-            sortRepositories(
-                repositories,
-                "updated"
-            ).slice(0, 6);
-
-
-        renderProjects(
-            target,
-            featured
-        );
-    }
-
-
-
-    /* =========================
-       PROJECTS PAGE
-    ========================== */
-
-    function renderAllProjects(
-        repos = repositories,
-        targetId = "projectsGrid"
-    ) {
-
-        const target =
-            document.getElementById(targetId);
-
-        if (!target) return;
-
-        renderProjects(
-            target,
-            repos
-        );
-    }
-
-
-
-    /* =========================
-       REFRESH
-    ========================== */
-
-    async function refresh() {
-
-        hasLoaded = false;
-
-        repositories = [];
-
-        updateRepoCount();
-
-        return fetchRepositories();
-    }
-
-
-
-    /* =========================
-       PUBLIC API
-    ========================== */
-
-    window.KiyanGitHub = {
-
-        load: fetchRepositories,
-
-        get: () =>
-            [...repositories],
-
-        search:
-            searchRepositories,
-
-        sort:
-            sortRepositories,
-
-        renderFeatured:
-            renderFeaturedProjects,
-
-        renderAll:
-            renderAllProjects,
-
-        refresh:
-
-            refresh,
-
-        isLoaded:
-            () => hasLoaded
+    var API = "https://api.github.com/users/kiyan-rahmati/repos?per_page=100&sort=updated";
+    var CACHE_KEY = "kiyan-gh-v1";
+    var MAX_AGE = 10 * 60 * 1000;      // 10 minutes fresh
+    var RETRY_AFTER = 60 * 1000;       // don't hammer the API after a failure
+
+    var state = {
+        status: "idle",       // idle | loading | live | offline
+        repos: {},
+        list: [],
+        totalStars: 0,
+        fetchedAt: 0,
+        lastError: ""
     };
+    var started = false;
+    var inFlight = null;
 
+    function readCache() {
+        try {
+            var raw = sessionStorage.getItem(CACHE_KEY);
+            if (!raw) return null;
+            var parsed = JSON.parse(raw);
+            if (!parsed || !parsed.repos || !parsed.ts) return null;
+            return parsed;
+        } catch (e) { return null; }
+    }
+    function writeCache() {
+        try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: state.fetchedAt, repos: state.repos, list: state.list, totalStars: state.totalStars }));
+        } catch (e) { /* storage full or disabled */ }
+    }
 
+    function ingest(repos, fromCache) {
+        var map = {}, list = [], total = 0;
+        if (Array.isArray(repos)) (repos || []).forEach(function (r) {
+            if (!r || !r.name) return;
+            var slim = {
+                name: r.name, full_name: r.full_name, html_url: r.html_url || ("https://github.com/kiyan-rahmati/" + r.name),
+                description: r.description || "", homepage: r.homepage || "",
+                stars: r.stargazers_count || 0, forks: r.forks_count || 0,
+                language: r.language || "", archived: !!r.archived,
+                pushed_at: r.pushed_at || "", updated_at: r.updated_at || "", created_at: r.created_at || ""
+            };
+            map[slim.name.toLowerCase()] = slim;
+            list.push(slim);
+            total += slim.stars;
+        });
+        state.repos = map;
+        state.list = list;
+        state.totalStars = total;
+        state.status = "live";
+        state.lastError = fromCache ? "cache" : "";
+        state.fetchedAt = Date.now();
+    }
 
-    /* =========================
-       LANGUAGE CHANGE
-    ========================== */
+    function fmt(iso) {
+        if (!iso) return "";
+        if (window.Kiyan && window.Kiyan.fmtDateShort) return window.Kiyan.fmtDateShort(iso.slice(0, 10));
+        var d = new Date(iso);
+        return isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+    }
 
-    document.addEventListener(
-        "languageChanged",
-        () => {
+    function apply() {
+        if (typeof document === "undefined") return;
+        var K = window.Kiyan;
+        var lang = K ? K.state.lang : "en";
+        var live = state.status === "live";
+        var loading = state.status === "loading";
 
-            if (!hasLoaded) return;
-
-            renderFeaturedProjects();
-
-            const projectsGrid =
-                document.getElementById(
-                    "projectsGrid"
-                );
-
-            if (projectsGrid) {
-
-                renderAllProjects();
+        document.querySelectorAll("[data-gh-status]").forEach(function (el) {
+            if (el.getAttribute("data-gh-status") === "label") {
+                var ui = window.KIYAN_DATA ? window.KIYAN_DATA.ui : null;
+                var text;
+                if (live) text = ui ? (lang === "fa" ? ui.githubLive.fa : ui.githubLive.en) : "Live from GitHub";
+                else if (loading) text = ui ? (lang === "fa" ? ui.loadingGithub.fa : ui.loadingGithub.en) : "Syncing…";
+                else text = ui ? (lang === "fa" ? ui.githubFallback.fa : ui.githubFallback.en) : "Curated data";
+                el.textContent = text;
             }
+            el.classList.toggle("is-loading", loading);
+            el.classList.toggle("is-live", live);
+        });
+        document.querySelectorAll("[data-gh-status-dot]").forEach(function (el) {
+            el.classList.toggle("is-live", live);
+            el.classList.toggle("is-loading", loading);
+        });
+
+        var countEls = document.querySelectorAll("[data-gh-count]");
+        countEls.forEach(function (el) {
+            if (live && state.list.length) {
+                el.textContent = String(state.list.length);
+                el.classList.add("is-live");
+            }
+        });
+        document.querySelectorAll("[data-gh-total-stars]").forEach(function (el) {
+            if (live) el.textContent = String(state.totalStars);
+        });
+        document.querySelectorAll("[data-gh-stars]").forEach(function (el) {
+            var repo = (el.getAttribute("data-repo") || "").toLowerCase();
+            var r = state.repos[repo];
+            if (!live || !r) { el.hidden = true; return; }
+            el.hidden = false;
+            var starIcon = K ? K.icon("star", "icon-sm") : "";
+            el.innerHTML = starIcon + "<span>" + r.stars + "</span>";
+            el.setAttribute("title", r.stars + (lang === "fa" ? " ستاره در گیت‌هاب" : " stars on GitHub"));
+        });
+        document.querySelectorAll("[data-gh-updated]").forEach(function (el) {
+            var repo = (el.getAttribute("data-repo") || "").toLowerCase();
+            var r = state.repos[repo];
+            if (!live || !r) { el.hidden = true; return; }
+            el.hidden = false;
+            var text = fmt(r.pushed_at || r.updated_at);
+            el.textContent = text;
+            el.setAttribute("title", (lang === "fa" ? "آخرین به‌روزرسانی مخزن: " : "Last push: ") + (r.pushed_at || r.updated_at || "").slice(0, 10));
+        });
+        document.querySelectorAll("[data-gh-forks]").forEach(function (el) {
+            var repo = (el.getAttribute("data-repo") || "").toLowerCase();
+            var r = state.repos[repo];
+            if (!live || !r) { el.hidden = true; return; }
+            el.hidden = false;
+            el.textContent = String(r.forks || 0);
+        });
+        document.querySelectorAll("[data-gh-refresh]").forEach(function (btn) {
+            btn.disabled = loading;
+            btn.classList.toggle("is-spinning", loading);
+        });
+        document.querySelectorAll(".gh-inline-fallback").forEach(function (el) { el.hidden = live; });
+
+        document.dispatchEvent(new CustomEvent("kiyan:github-applied", { detail: { status: state.status, count: state.list.length } }));
+    }
+
+    function fetchRepos(force) {
+        if (inFlight) return inFlight;
+        state.status = "loading";
+        apply();
+        inFlight = fetch(API, { headers: { "Accept": "application/vnd.github+json" }, cache: "no-store" })
+            .then(function (res) {
+                if (!res.ok) throw new Error("GitHub API responded " + res.status);
+                return res.json();
+            })
+            .then(function (data) {
+                if (!Array.isArray(data)) throw new Error("Unexpected GitHub payload");
+                ingest(data, false);
+                writeCache();
+                if (window.Kiyan && window.Kiyan.toast && force) {
+                    window.Kiyan.toast(window.Kiyan.state.lang === "fa" ? "داده‌های زنده گیت‌هاب به‌روز شد." : "Live GitHub data updated.");
+                }
+            })
+            .catch(function (err) {
+                var cached = readCache();
+                if (cached) {
+                    ingest(Array.isArray(cached.repos) ? cached.repos : cached.list, true);
+                    state.status = "live";
+                } else {
+                    state.status = "offline";
+                }
+                state.lastError = String(err && err.message ? err.message : err);
+            })
+            .then(function () {
+                inFlight = null;
+                apply();
+                return state.status;
+            });
+        return inFlight;
+    }
+
+    function ensure() {
+        if (started) { apply(); return; }
+        started = true;
+        var cached = readCache();
+        if (cached) {
+            ingest(Array.isArray(cached.repos) ? cached.repos : cached.list, true);
+            state.fetchedAt = cached.ts;
+            apply();
+            if (Date.now() - cached.ts > MAX_AGE) fetchRepos(false);
+        } else {
+            fetchRepos(false);
         }
-    );
+    }
 
-
-
-    /* =========================
-       INIT
-    ========================== */
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        () => {
-
-            fetchRepositories();
+    function refresh() {
+        started = true;
+        if (state.status === "offline" && Date.now() - state.fetchedAt < RETRY_AFTER) {
+            apply();
+            return Promise.resolve(state.status);
         }
-    );
+        return fetchRepos(true);
+    }
 
+    window.KiyanGithub = {
+        ensure: ensure,
+        refresh: refresh,
+        apply: apply,
+        state: state,
+        getRepo: function (name) { return state.repos[String(name || "").toLowerCase()] || null; },
+        isLive: function () { return state.status === "live" && !state.lastError; }
+    };
 })();

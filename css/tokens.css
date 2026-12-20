@@ -1,0 +1,270 @@
+/* =========================================================
+   TOKENS · themes (4 light + 3 dark) and design personalities
+   Shadow rule: every shadow lives in rgb(var(--shadow-rgb) / a).
+   Light themes → blue family. Dark themes → dark-purple family.
+========================================================= */
+
+:root {
+    --font-body: "Plus Jakarta Sans", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Space Grotesk", "Vazirmatn", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Vazirmatn", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --container: 1220px;
+    --header-h: 72px;
+
+    --radius: 26px;
+    --radius-sm: 14px;
+    --radius-lg: 34px;
+    --btn-radius: 999px;
+
+    --border-w: 1px;
+    --section-y: clamp(64px, 8vw, 112px);
+
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+    --orb-opacity: .85;
+    --grid-line: transparent;
+    --aura: .30;
+
+    --card-shadow: 0 18px 48px rgb(var(--shadow-rgb) / .24);
+    --card-shadow-hover: 0 26px 64px rgb(var(--shadow-rgb) / .38);
+}
+
+/* ---------- Per-design layout tokens ---------- */
+html[data-design="aurora"] {
+    --radius: 26px;
+    --radius-sm: 14px;
+    --radius-lg: 34px;
+    --btn-radius: 999px;
+    --card-shadow: 0 18px 48px rgb(var(--shadow-rgb) / .24);
+}
+
+html[data-design="editorial"] {
+    --font-display: "DM Serif Display", "Vazirmatn", Georgia, serif;
+    --radius: 3px;
+    --radius-sm: 2px;
+    --radius-lg: 4px;
+    --btn-radius: 0px;
+    --section-y: clamp(72px, 9vw, 132px);
+    --card-shadow: 8px 8px 0 rgb(var(--shadow-rgb) / .22);
+    --orb-opacity: .5;
+}
+html[data-design="editorial"][lang="fa"] {
+    --font-display: "Vazirmatn", system-ui, sans-serif;
+}
+
+html[data-design="bento"] {
+    --font-display: "Space Grotesk", "Vazirmatn", system-ui, sans-serif;
+    --radius: 30px;
+    --radius-sm: 18px;
+    --radius-lg: 38px;
+    --btn-radius: 18px;
+    --card-shadow: 7px 7px 0 rgb(var(--shadow-rgb) / .40);
+    --orb-opacity: .9;
+}
+
+html[data-design="terminal"] {
+    --font-body: "JetBrains Mono", "Plus Jakarta Sans", "Vazirmatn", ui-monospace, monospace;
+    --font-display: "Space Grotesk", "JetBrains Mono", "Vazirmatn", sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+    --btn-radius: 6px;
+    --card-shadow: 0 0 0 1px rgb(var(--shadow-rgb) / .55), 8px 8px 0 rgb(var(--shadow-rgb) / .34);
+    --orb-opacity: .7;
+}
+html[data-design="terminal"][lang="fa"] {
+    --font-body: "Vazirmatn", "JetBrains Mono", sans-serif;
+    --font-display: "Vazirmatn", "Space Grotesk", sans-serif;
+}
+
+/* =========================================================
+   DARK THEMES (3) — shadows & glow stay in dark purple
+========================================================= */
+html[data-theme="midnight"] {
+    color-scheme: dark;
+    --bg: #0c0719;
+    --bg-2: #120b24;
+    --surface: #17102c;
+    --surface-2: #1f163c;
+    --surface-3: #291d4f;
+    --border: #2f2356;
+    --border-strong: #4c378e;
+    --text: #f8f4ff;
+    --text-2: #d9cff5;
+    --text-3: #a99bd0;
+    --accent: #a97bff;
+    --accent-rgb: 169 123 255;
+    --accent-2: #ff7ad9;
+    --accent2-rgb: 255 122 217;
+    --accent-3: #63e6ff;
+    --accent3-rgb: 99 230 255;
+    --on-accent: #150b2b;
+    --glow-rgb: 107 33 168;
+    --shadow-rgb: 76 29 149;
+    --aura: .55;
+    --orb-opacity: .8;
+    --grid-line: rgb(169 123 255 / .075);
+    --pattern-glow: rgb(107 33 168 / .3);
+}
+html[data-theme="obsidian"] {
+    color-scheme: dark;
+    --bg: #140a12;
+    --bg-2: #1c0d19;
+    --surface: #241221;
+    --surface-2: #2f182b;
+    --surface-3: #3c1f36;
+    --border: #48243f;
+    --border-strong: #6d3961;
+    --text: #fff5f8;
+    --text-2: #f0d9e4;
+    --text-3: #c5a4b8;
+    --accent: #ff8a5c;
+    --accent-rgb: 255 138 92;
+    --accent-2: #d08bff;
+    --accent2-rgb: 208 139 255;
+    --accent-3: #ffd166;
+    --accent3-rgb: 255 209 102;
+    --on-accent: #2b0d17;
+    --glow-rgb: 114 30 148;
+    --shadow-rgb: 74 20 92;
+    --aura: .56;
+    --orb-opacity: .78;
+    --grid-line: rgb(255 138 92 / .07);
+    --pattern-glow: rgb(114 30 148 / .32);
+}
+html[data-theme="abyss"] {
+    color-scheme: dark;
+    --bg: #070b1f;
+    --bg-2: #0b1030;
+    --surface: #11173c;
+    --surface-2: #182050;
+    --surface-3: #202b68;
+    --border: #252f70;
+    --border-strong: #404da8;
+    --text: #f3f6ff;
+    --text-2: #ccd7ff;
+    --text-3: #98a6de;
+    --accent: #7dd3fc;
+    --accent-rgb: 125 211 252;
+    --accent-2: #a78bfa;
+    --accent2-rgb: 167 139 250;
+    --accent-3: #f0abfc;
+    --accent3-rgb: 240 171 252;
+    --on-accent: #071026;
+    --glow-rgb: 91 33 182;
+    --shadow-rgb: 59 22 122;
+    --aura: .58;
+    --orb-opacity: .82;
+    --grid-line: rgb(125 211 252 / .07);
+    --pattern-glow: rgb(91 33 182 / .34);
+}
+
+/* =========================================================
+   LIGHT THEMES (4) — white canvases, shadows & glow in blue
+========================================================= */
+html[data-theme="porcelain"] {
+    color-scheme: light;
+    --bg: #f8fbff;
+    --bg-2: #eef6ff;
+    --surface: #ffffff;
+    --surface-2: #f2f7ff;
+    --surface-3: #e4efff;
+    --border: #d3e2f8;
+    --border-strong: #96b9ef;
+    --text: #0d1b36;
+    --text-2: #33466c;
+    --text-3: #63769b;
+    --accent: #2563eb;
+    --accent-rgb: 37 99 235;
+    --accent-2: #0ea5e9;
+    --accent2-rgb: 14 165 233;
+    --accent-3: #f472b6;
+    --accent3-rgb: 244 114 182;
+    --on-accent: #ffffff;
+    --glow-rgb: 37 99 235;
+    --shadow-rgb: 37 99 235;
+    --aura: .30;
+    --orb-opacity: .5;
+    --grid-line: rgb(37 99 235 / .07);
+    --pattern-glow: rgb(37 99 235 / .2);
+}
+html[data-theme="cream"] {
+    color-scheme: light;
+    --bg: #fffaf0;
+    --bg-2: #fff3dd;
+    --surface: #ffffff;
+    --surface-2: #fff7e8;
+    --surface-3: #ffefd2;
+    --border: #f0dfc0;
+    --border-strong: #d5b280;
+    --text: #1d1a16;
+    --text-2: #4b4134;
+    --text-3: #7d6d58;
+    --accent: #1d4ed8;
+    --accent-rgb: 29 78 216;
+    --accent-2: #f59e0b;
+    --accent2-rgb: 245 158 11;
+    --accent-3: #e11d48;
+    --accent3-rgb: 225 29 72;
+    --on-accent: #ffffff;
+    --glow-rgb: 29 78 216;
+    --shadow-rgb: 29 78 216;
+    --aura: .27;
+    --orb-opacity: .46;
+    --grid-line: rgb(29 78 216 / .06);
+    --pattern-glow: rgb(29 78 216 / .18);
+}
+html[data-theme="mint"] {
+    color-scheme: light;
+    --bg: #f2fdf9;
+    --bg-2: #e2faf2;
+    --surface: #ffffff;
+    --surface-2: #eefcf8;
+    --surface-3: #d9f7ee;
+    --border: #c3ebe0;
+    --border-strong: #78c9b6;
+    --text: #0b2521;
+    --text-2: #294e48;
+    --text-3: #577c75;
+    --accent: #0369a1;
+    --accent-rgb: 3 105 161;
+    --accent-2: #14b8a6;
+    --accent2-rgb: 20 184 166;
+    --accent-3: #f472b6;
+    --accent3-rgb: 244 114 182;
+    --on-accent: #ffffff;
+    --glow-rgb: 2 132 199;
+    --shadow-rgb: 3 105 161;
+    --aura: .28;
+    --orb-opacity: .48;
+    --grid-line: rgb(3 105 161 / .06);
+    --pattern-glow: rgb(2 132 199 / .18);
+}
+html[data-theme="lavender"] {
+    color-scheme: light;
+    --bg: #faf7ff;
+    --bg-2: #f1eaff;
+    --surface: #ffffff;
+    --surface-2: #f7f2ff;
+    --surface-3: #ece3ff;
+    --border: #e0d3f7;
+    --border-strong: #b59de6;
+    --text: #1a1336;
+    --text-2: #44386b;
+    --text-3: #75689b;
+    --accent: #4338ca;
+    --accent-rgb: 67 56 202;
+    --accent-2: #db2777;
+    --accent2-rgb: 219 39 119;
+    --accent-3: #0ea5e9;
+    --accent3-rgb: 14 165 233;
+    --on-accent: #ffffff;
+    --glow-rgb: 67 56 202;
+    --shadow-rgb: 55 48 163;
+    --aura: .28;
+    --orb-opacity: .5;
+    --grid-line: rgb(67 56 202 / .06);
+    --pattern-glow: rgb(67 56 202 / .18);
+}
